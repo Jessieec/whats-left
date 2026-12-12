@@ -1,5 +1,4 @@
-"""Hardcoded recipes
-"""
+#Hardcoded recipes
 
 from schemas import Recipe
 

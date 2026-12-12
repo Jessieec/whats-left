@@ -1,5 +1,4 @@
-"""Request and response shapes for the API.
-"""
+#Request and response shapes for the API.
 
 from typing import Literal
 

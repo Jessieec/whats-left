@@ -1,5 +1,4 @@
-"""FastAPI application entry point.
-"""
+#FastAPI application entry point.
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -24,6 +23,5 @@ def health() -> dict[str, str]:
 
 @app.post("/recipes/generate", response_model=list[Recipe])
 def generate_recipes(request: GenerateRequest) -> list[Recipe]:
-    """Return recipe suggestions for the given ingredients.
-    """
+    #Return recipe suggestions for the given ingredients.
     return MOCK_RECIPES
