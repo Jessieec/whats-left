@@ -2,10 +2,13 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Recipe(BaseModel):
+    # Reject unknown fields, making JSON schema strict for the AI
+    model_config = ConfigDict(extra="forbid")
+
     id: str
     title: str
     description: str
@@ -18,3 +21,12 @@ class Recipe(BaseModel):
 
 class GenerateRequest(BaseModel):
     ingredients: list[str] = Field(min_length=1)
+
+
+class RecipeList(BaseModel):
+    """What the AI returns. Wrapped in an object because AI structured
+    output needs the top level to be an object."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    recipes: list[Recipe]
