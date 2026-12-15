@@ -4,6 +4,7 @@ import { useState } from "react";
 import IngredientInput from "@/components/IngredientInput";
 import RecipeCard from "@/components/RecipeCard";
 import { generateRecipes } from "@/lib/api";
+import { MAX_INGREDIENT_LENGTH, MAX_INGREDIENTS } from "@/lib/limits";
 import type { Recipe } from "@/lib/types";
 
 export default function Home() {
@@ -12,15 +13,35 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hasGenerated, setHasGenerated] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
-  function addIngredient(raw: string) {
-    const name = raw.trim().toLowerCase();
-    if (!name) return;
-    setIngredients((prev) => (prev.includes(name) ? prev : [...prev, name]));
+
+  function addIngredients(parts: string[]) {
+    const next = [...ingredients];
+    let problem: string | null = null;
+
+    for (const part of parts) {
+      const name = part.trim().toLowerCase();
+      if (!name || next.includes(name)) continue;
+
+      if (name.length > MAX_INGREDIENT_LENGTH) {
+        problem = `Keep each ingredient under ${MAX_INGREDIENT_LENGTH} characters.`;
+        continue;
+      }
+      if (next.length >= MAX_INGREDIENTS) {
+        problem = `You can add up to ${MAX_INGREDIENTS} ingredients.`;
+        break;
+      }
+      next.push(name);
+    }
+
+    setIngredients(next);
+    setNotice(problem);
   }
 
   function removeIngredient(name: string) {
     setIngredients((prev) => prev.filter((i) => i !== name));
+    setNotice(null);
   }
 
   async function handleGenerate() {
@@ -49,7 +70,8 @@ export default function Home() {
       <div className="mt-8">
         <IngredientInput
           ingredients={ingredients}
-          onAdd={addIngredient}
+          notice={notice}
+          onAdd={addIngredients}
           onRemove={removeIngredient}
         />
 
