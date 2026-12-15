@@ -1,8 +1,8 @@
 #Request and response shapes for the API.
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 
 class Recipe(BaseModel):
@@ -19,8 +19,17 @@ class Recipe(BaseModel):
     steps: list[str]
 
 
+MAX_INGREDIENTS = 20
+MAX_INGREDIENT_LENGTH = 50
+
+Ingredient = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_INGREDIENT_LENGTH)
+]
+
+
 class GenerateRequest(BaseModel):
-    ingredients: list[str] = Field(min_length=1)
+    # Limits keep prompts small before any AI call happens
+    ingredients: list[Ingredient] = Field(min_length=1, max_length=MAX_INGREDIENTS)
 
 
 class RecipeList(BaseModel):
