@@ -92,7 +92,11 @@ The social layer is intentionally focused on cooking rather than building a full
 
 ### AI Integration
 
-* OpenAI API
+Recipe generation uses a switchable provider, chosen with `AI_PROVIDER` in `backend/.env`:
+
+* `mock`: hardcoded recipes (for UI work)
+* `codex`: Codex CLI signed in with a ChatGPT account
+* `openai`: OpenAI API
 
 ### Planned Infrastructure
 
@@ -105,3 +109,51 @@ The social layer is intentionally focused on cooking rather than building a full
 The application follows a client-server architecture with the frontend communicating with a Python backend through REST APIs.
 
 The FastAPI backend serves as the main application layer, handling business logic, user data, recipes, posts, likes, and communication with external services such as the OpenAI API.
+
+## Running Locally
+
+The app has two parts that run at the same time, each in its own terminal: the **backend** (FastAPI) and the **frontend** (Next.js).
+
+### Requirements
+
+* Python 3.11+
+* Node.js 20+
+* Optional, for real AI recipes: the Codex CLI signed in with ChatGPT, or an OpenAI API key
+
+### 1. Backend (http://localhost:8000)
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn main:app --reload
+```
+
+Check that it's running at http://localhost:8000/health. To try the API directly, use the interactive docs at http://localhost:8000/docs.
+
+### 2. Frontend (http://localhost:3000)
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Open http://localhost:3000. Use `localhost`, not `127.0.0.1`: the backend only accepts requests from `http://localhost:3000`.
+
+### Choosing an AI provider
+
+`backend/.env` starts with `AI_PROVIDER=mock`, which works without any AI setup. To get real recipes, change it and restart the backend:
+
+| Provider | Settings in `backend/.env` |
+|---|---|
+| `mock` | None |
+| `codex` | `CODEX_PATH`: path to the `codex` program, or leave empty if `codex` is on your PATH. With the ChatGPT desktop app it's `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`. Optional: `CODEX_MODEL` |
+| `openai` | `OPENAI_API_KEY`. Optional: `OPENAI_MODEL` (default `gpt-4o-mini`) |
+
+Real AI takes a few seconds per request with `openai` and about 10 to 20 seconds with `codex`. If generation fails, the page shows an error and the backend terminal logs the reason.
+
+Never commit `.env` or `.env.local`; they're gitignored. Only the `.env.example` templates belong in git.
