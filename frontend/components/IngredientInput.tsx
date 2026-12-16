@@ -50,7 +50,7 @@ export default function IngredientInput({ ingredients, notice, onAdd, onRemove }
       />
 
       <div id="ingredient-help" className="mt-1.5 flex justify-between gap-4 text-sm">
-        <p role="status" className="text-red-700 dark:text-red-300">
+        <p role="status" className="text-red-700">
           {notice}
         </p>
         {ingredients.length > 0 && (

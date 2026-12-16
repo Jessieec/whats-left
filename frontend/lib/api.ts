@@ -20,8 +20,19 @@ export async function generateRecipes(ingredients: string[]): Promise<Recipe[]> 
   }
 
   if (!response.ok) {
-    throw new Error(`Something went wrong (error ${response.status}).`);
+    throw new Error(await errorMessage(response));
   }
 
   return response.json();
+}
+
+async function errorMessage(response: Response): Promise<string> {
+  if (response.status === 422) {
+    return "Some ingredients aren't valid. Check your list and try again.";
+  }
+
+  const body = await response.json().catch(() => null);
+  if (typeof body?.detail === "string") return body.detail;
+
+  return `Something went wrong (error ${response.status}).`;
 }

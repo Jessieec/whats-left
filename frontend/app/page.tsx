@@ -25,7 +25,7 @@ export default function Home() {
       if (!name || next.includes(name)) continue;
 
       if (name.length > MAX_INGREDIENT_LENGTH) {
-        problem = `Keep each ingredient under ${MAX_INGREDIENT_LENGTH} characters.`;
+        problem = `Keep each ingredient to ${MAX_INGREDIENT_LENGTH} characters or fewer.`;
         continue;
       }
       if (next.length >= MAX_INGREDIENTS) {
@@ -91,7 +91,7 @@ export default function Home() {
         )}
 
         {!isLoading && error && (
-          <p className="rounded-lg bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950 dark:text-red-200">
+          <p className="rounded-lg bg-red-50 p-4 text-sm text-red-700">
             {error}
           </p>
         )}
