@@ -155,3 +155,11 @@ Open http://localhost:3000. Use `localhost`, not `127.0.0.1`: the backend only a
 | `openai` | `OPENAI_API_KEY`. Optional: `OPENAI_MODEL` (default `gpt-4o-mini`) |
 
 Real AI takes a few seconds per request with `openai` and about 10 to 20 seconds with `codex`. If generation fails, the page shows an error and the backend terminal logs the reason.
+
+### Running tests
+```bash
+cd backend
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+pytest
+```
