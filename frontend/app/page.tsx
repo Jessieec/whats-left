@@ -5,14 +5,26 @@ import IngredientInput from "@/components/IngredientInput";
 import RecipeCard from "@/components/RecipeCard";
 import { generateRecipes } from "@/lib/api";
 import { MAX_INGREDIENT_LENGTH, MAX_INGREDIENTS } from "@/lib/limits";
+import { saveResults, useSavedResults, type SavedResults } from "@/lib/storage";
 import type { Recipe } from "@/lib/types";
 
 export default function Home() {
-  const [ingredients, setIngredients] = useState<string[]>([]);
-  const [recipes, setRecipes] = useState<Recipe[]>([]);
+  const saved = useSavedResults();
+
+  return (
+    <HomeContent
+      key={saved === undefined ? "loading" : "ready"}
+      initial={saved ?? null}
+    />
+  );
+}
+
+function HomeContent({ initial }: { initial: SavedResults | null }) {
+  const [ingredients, setIngredients] = useState<string[]>(initial?.ingredients ?? []);
+  const [recipes, setRecipes] = useState<Recipe[]>(initial?.recipes ?? []);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [hasGenerated, setHasGenerated] = useState(false);
+  const [hasGenerated, setHasGenerated] = useState(initial !== null);
   const [notice, setNotice] = useState<string | null>(null);
 
 
@@ -52,6 +64,7 @@ export default function Home() {
       const results = await generateRecipes(ingredients);
       setRecipes(results);
       setHasGenerated(true);
+      saveResults({ ingredients, recipes: results });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
       setRecipes([]);
