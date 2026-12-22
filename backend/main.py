@@ -29,7 +29,7 @@ def health() -> dict[str, str]:
 def generate_recipes(request: GenerateRequest) -> list[Recipe]:
     #Return recipe suggestions for the given ingredients.
     try:
-        return ai_integration.generate_recipes(request.ingredients)
+        return ai_integration.generate_recipes(request.ingredients, request.preferences)
     except ai_integration.AIError as e:
         logger.error("Recipe generation failed: %s", e)
         raise HTTPException(status_code=502, detail="Recipe generation failed. Try again.")

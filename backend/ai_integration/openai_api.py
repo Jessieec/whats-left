@@ -7,13 +7,13 @@ from pydantic import ValidationError
 
 from ai_integration import AIError
 from prompts.recipes import RECIPE_SYSTEM_PROMPT, recipe_user_prompt
-from schemas import Recipe, RecipeList
+from schemas import Preferences, Recipe, RecipeList
 
 MAX_OUTPUT_TOKENS = 2000  # caps the length of one answer
 TIMEOUT_SECONDS = 60
 
 
-def generate_recipes(ingredients: list[str]) -> list[Recipe]:
+def generate_recipes(ingredients: list[str], preferences: Preferences) -> list[Recipe]:
     api_key = os.getenv("OPENAI_API_KEY", "").strip()
     model = os.getenv("OPENAI_MODEL", "").strip() or "gpt-4o-mini"
     if not api_key:
@@ -25,7 +25,7 @@ def generate_recipes(ingredients: list[str]) -> list[Recipe]:
         response = client.responses.parse(
             model=model,
             instructions=RECIPE_SYSTEM_PROMPT,
-            input=recipe_user_prompt(ingredients),
+            input=recipe_user_prompt(ingredients, preferences),
             text_format=RecipeList,  # structured output: the answer must match RecipeList
             max_output_tokens=MAX_OUTPUT_TOKENS,
         )

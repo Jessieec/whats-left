@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import DifficultyPicker from "@/components/DifficultyPicker";
 import IngredientInput from "@/components/IngredientInput";
 import RecipeCard from "@/components/RecipeCard";
 import { generateRecipes } from "@/lib/api";
 import { MAX_INGREDIENT_LENGTH, MAX_INGREDIENTS } from "@/lib/limits";
 import { saveResults, useSavedResults, type SavedResults } from "@/lib/storage";
-import type { Recipe } from "@/lib/types";
+import { DEFAULT_PREFERENCES, type Preferences, type Recipe } from "@/lib/types";
 
 export default function Home() {
   const saved = useSavedResults();
@@ -26,6 +27,9 @@ function HomeContent({ initial }: { initial: SavedResults | null }) {
   const [error, setError] = useState<string | null>(null);
   const [hasGenerated, setHasGenerated] = useState(initial !== null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [preferences, setPreferences] = useState<Preferences>(
+    initial?.preferences ?? DEFAULT_PREFERENCES,
+  );
 
 
   function addIngredients(parts: string[]) {
@@ -61,10 +65,10 @@ function HomeContent({ initial }: { initial: SavedResults | null }) {
     setError(null);
 
     try {
-      const results = await generateRecipes(ingredients);
+      const results = await generateRecipes(ingredients, preferences);
       setRecipes(results);
       setHasGenerated(true);
-      saveResults({ ingredients, recipes: results });
+      saveResults({ ingredients, recipes: results, preferences });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
       setRecipes([]);
@@ -86,6 +90,12 @@ function HomeContent({ initial }: { initial: SavedResults | null }) {
           notice={notice}
           onAdd={addIngredients}
           onRemove={removeIngredient}
+        />
+
+        <DifficultyPicker
+          value={preferences.difficulty}
+          onChange={(difficulty) => setPreferences({ ...preferences, difficulty })}
+          disabled={isLoading}
         />
 
         <button

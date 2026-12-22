@@ -27,9 +27,23 @@ Ingredient = Annotated[
 ]
 
 
+# "mixed" = one easy, one medium and one hard recipe
+DifficultyChoice = Literal["mixed", "easy", "medium", "hard"]
+
+
+class Preferences(BaseModel):
+    """Optional cooking preferences. More (time, equipment...) will be added here."""
+
+    # Reject unknown preference names, so a typo is an error instead of being ignored
+    model_config = ConfigDict(extra="forbid")
+
+    difficulty: DifficultyChoice = "mixed"
+
+
 class GenerateRequest(BaseModel):
     # Limits keep prompts small before any AI call happens
     ingredients: list[Ingredient] = Field(min_length=1, max_length=MAX_INGREDIENTS)
+    preferences: Preferences = Field(default_factory=Preferences)
 
 
 class RecipeList(BaseModel):

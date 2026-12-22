@@ -1,8 +1,11 @@
-import type { Recipe } from "@/lib/types";
+import type { Preferences, Recipe } from "@/lib/types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-export async function generateRecipes(ingredients: string[]): Promise<Recipe[]> {
+export async function generateRecipes(
+  ingredients: string[],
+  preferences: Preferences,
+): Promise<Recipe[]> {
   if (ingredients.length === 0) {
     throw new Error("Add at least one ingredient first.");
   }
@@ -13,7 +16,7 @@ export async function generateRecipes(ingredients: string[]): Promise<Recipe[]> 
     response = await fetch(`${API_URL}/recipes/generate`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ingredients }),
+      body: JSON.stringify({ ingredients, preferences }),
     });
   } catch {
     throw new Error("Can't reach the server. Is the backend running?");
@@ -28,7 +31,7 @@ export async function generateRecipes(ingredients: string[]): Promise<Recipe[]> 
 
 async function errorMessage(response: Response): Promise<string> {
   if (response.status === 422) {
-    return "Some ingredients aren't valid. Check your list and try again.";
+    return "Some of your choices aren't valid. Check your ingredients and try again.";
   }
 
   const body = await response.json().catch(() => null);

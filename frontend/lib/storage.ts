@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { Recipe } from "@/lib/types";
+import type { Preferences, Recipe } from "@/lib/types";
 
 // Recipes aren't saved on the server yet, so the latest results are kept in
 // this browser tab. sessionStorage survives page changes and refreshes, and
@@ -9,6 +9,7 @@ const KEY = "whats-left:results";
 export type SavedResults = {
   ingredients: string[];
   recipes: Recipe[];
+  preferences?: Preferences;
 };
 
 export function saveResults(results: SavedResults) {

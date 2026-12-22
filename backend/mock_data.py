@@ -48,4 +48,20 @@ MOCK_RECIPES: list[Recipe] = [
             "Add the vegetables and sauce, then toss for 2 minutes.",
         ],
     ),
+    Recipe(
+        id="pork-dumplings",
+        title="Homemade Pork Dumplings",
+        description="Folding takes practice, but a batch freezes well for busy weeks.",
+        minutes=75,
+        difficulty="hard",
+        ingredients_used=["flour", "ground pork", "cabbage"],
+        ingredients_missing=["ginger", "green onion"],
+        steps=[
+            "Mix flour with warm water into a smooth dough and rest it for 30 minutes.",
+            "Salt the chopped cabbage, squeeze out the water, and mix it with pork and ginger.",
+            "Roll the dough into thin circles about 8 cm wide.",
+            "Fill each circle, fold it in half and pleat the edges to seal.",
+            "Pan-fry until the bottoms are golden, add a splash of water, cover and steam 6 minutes.",
+        ],
+    ),
 ]
